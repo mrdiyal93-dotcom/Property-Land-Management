@@ -1,4 +1,4 @@
-var SUPABASE_URL = "https://ibafbtimreqifufbykj.supabase.co"
+var SUPABASE_URL = "https://ibafbtimrequifufbykj.supabase.co"
 var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprwIz8wPz1E8A_VVBqP9BP"
 
 var allLayers = [
@@ -19,19 +19,14 @@ async function login(){
   var email = document.getElementById('email').value;
   var password = document.getElementById('password').value;
   document.getElementById('msg').innerText = "⌛ Login ho raha hai...";
-  
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: 'POST',
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Content-Type': 'application/json'
-      },
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
     const data = await res.json();
     if(!res.ok) throw new Error(data.error_description || data.msg || "Login failed");
-    
     document.getElementById('msg').innerText = "✅ Login Success! Permission mil gayi!";
     document.getElementById('panel').style.display = "block";
     loadPanel();
