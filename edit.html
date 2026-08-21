@@ -1,35 +1,43 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Edit Panel</title>
+  <title>Edit Panel - Final</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <link rel="stylesheet" href="edit.css">
 </head>
 <body>
-  <div id="topSearch">
-    <input id="searchInput" placeholder="Search MPC_414, owner, tax...">
-    <button onclick="doSearch()">🔍 Search</button>
-  </div>
   <div id="map"></div>
+
   <div id="sidebar">
     <h3><span>✏️ Edit Panel</span><span onclick="clearSelection()" class="closeBtn">✖</span></h3>
     <p id="userEmail"></p>
+
+    <!-- 1. SEARCH BAR ANDAR -->
+    <label style="color:#22c55e;font-weight:bold;">🔍 Search Site / Property</label>
+    <div style="display:flex;gap:5px;">
+      <input id="searchInput" placeholder="e.g. maninshar_park_colony, MPC_414" style="flex:1;">
+      <button onclick="doSearch()" style="width:70px;background:#22c55e;color:white;border:none;border-radius:6px;">Search</button>
+    </div>
+
+    <hr style="border:0.5px solid #333;margin:12px 0;">
+
     <label>Layer</label><input id="e_layer" disabled>
     <label>ID</label><input id="e_id" disabled>
-
-    <label>Owner Name</label><input id="e_owner" placeholder="e.g. Ahmed Ali">
-    <label>Tax Status</label><select id="e_tax"><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Unknown">Unknown</option></select>
-    <label>Property No</label><input id="e_property" placeholder="e.g. MPC_414">
-    <label>Name / Title</label><input id="e_name" placeholder="Naam likho">
+    <label>Owner Name</label><input id="e_owner" placeholder="Owner name">
+    <label>Tax Status</label>
+    <select id="e_tax"><option>Paid</option><option>Unpaid</option><option>Unknown</option></select>
+    <label>Property No</label><input id="e_property" placeholder="MPC_414">
+    <label>Name / Title</label><input id="e_name" placeholder="Title">
     <label>Detail</label><textarea id="e_detail" rows="3"></textarea>
 
     <button class="save" onclick="saveFeature()">💾 Save Changes</button>
     <button class="del" onclick="deleteFeature()">🗑️ Delete</button>
-    <button class="clear" onclick="clearSelection()">❌ Clear</button>
+    <button class="clear" onclick="clearSelection()">❌ Clear / Cross</button>
     <p id="status"></p>
     <button class="logout" onclick="logout()">Logout</button>
   </div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="edit.js"></script>
