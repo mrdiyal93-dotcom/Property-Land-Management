@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><title>Client Login</title>
+<style>body{font-family:Arial;background:#111;color:white;display:flex;justify-content:center;align-items:center;height:100vh} .box{background:#222;padding:30px;border-radius:10px;width:320px} input{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:none} button{width:100%;padding:12px;background:#22c55e;color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="box"><h2>🔓 Client Login</h2>
+<input id="email" type="email" placeholder="Email" value="fezidiyal3@gmail.com">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login Karo</button><p id="msg"></p></div>
+<script>
+var supabaseClient = supabase.createClient("https://ibafbtimrequifufbykj.supabase.co","sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP");
+async function login(){
+  var e=document.getElementById('email').value; var p=document.getElementById('password').value;
+  document.getElementById('msg').innerText="Checking...";
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:e,password:p});
+  if(error) document.getElementById('msg').innerText="❌ "+error.message;
+  else{ localStorage.setItem('client_email',e); window.location.href="edit.html"; }
+}
+</script></body></html>
