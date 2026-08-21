@@ -7,8 +7,7 @@ var currentEdit = null; var allFeatures = []; var layerGroups = {}; var highligh
 document.getElementById('userEmail').innerText = localStorage.getItem('client_email') || "";
 
 function getProp(row, props){
-  // Sab possible naam check karo jahan property ho sakti hai
-  return props.property || props.property_no || props.PropertyNo || props.plot_no || props.PlotNo || row.property_no || row.property || row.plot_no || row.name || row.title || "";
+  return props.property || props.property_no || props.plot_no || row.property || row.property_no || row.plot_no || "";
 }
 
 async function loadAll(){
@@ -39,21 +38,18 @@ async function loadAll(){
       }
     }).addTo(map);
    });
-  }catch(e){}
+  }catch(e){ console.log(e); }
  }
 }
 
 function selectFeature(row, table, layer, info){
  if(highlightLayer) map.removeLayer(highlightLayer);
- currentEdit={table:table, id:row.id, row:row};
-
- // AB SAHI BOX ME SAHI CHEEZ AYEGI
+ currentEdit={table:table, id:row.id};
  document.getElementById('e_owner').value = info.owner;
  document.getElementById('e_tax').value = info.tax;
  document.getElementById('e_property').value = info.property;
-
  document.getElementById('status').innerHTML = `✅ <b>${info.property || table} | ID ${row.id}</b> selected`;
- try{ map.flyTo(layer.getBounds().getCenter(), 17); }catch(e){}
+ try{ map.flyTo(layer.getBounds().getCenter(), 18); }catch(e){}
  highlightLayer = L.geoJSON(layer.toGeoJSON(), {style:{color:'red', weight:4, fillOpacity:0.7}}).addTo(map);
 }
 
@@ -69,17 +65,12 @@ function doSearch(){
  if(!q) return;
  var matchingTables = Object.keys(layerGroups).filter(t => t.toLowerCase().includes(q));
  if(matchingTables.length > 0){
-   var tName = matchingTables[0];
-   map.fitBounds(L.featureGroup(layerGroups[tName]).getBounds(), {padding:[30,30]});
-   document.getElementById('status').innerText="🌍 Zoom to: "+tName;
+   map.fitBounds(L.featureGroup(layerGroups[matchingTables[0]]).getBounds(), {padding:[30,30]});
+   document.getElementById('status').innerText="🌍 Zoom to: "+matchingTables[0];
    return;
  }
  var found = allFeatures.filter(f=> f.searchText.includes(q));
- if(found.length>0){
-   var f=found[0];
-   selectFeature(f.row, f.table, f.layer, {owner:f.owner, tax:"Paid", property:f.property});
-   return;
- }
+ if(found.length>0){ var f=found[0]; selectFeature(f.row, f.table, f.layer, {owner:f.owner, tax:"Paid", property:f.property}); return; }
  alert("Nahi mila: "+q);
 }
 
@@ -89,15 +80,41 @@ async function saveFeature(){
  var tax=document.getElementById('e_tax').value||"Paid";
  var prop=document.getElementById('e_property').value;
  document.getElementById('status').innerText="Saving...";
- // Har jagah save karo taake popup me bhi aaye
- const {error}=await supabaseClient.from(currentEdit.table).update({
-   owner:owner, tax:tax,
-   property:prop, property_no:prop, plot_no:prop,
-   name:prop, title:prop
- }).eq('id',currentEdit.id);
- if(error) document.getElementById('status').innerText="❌ "+error.message;
- else{ document.getElementById('status').innerText="✅ Saved! "+prop; setTimeout(()=>location.reload(),800); }
+
+ // FIX: Sirf wahi column jo har table me hai - name/title hataya!
+ let updateData = {};
+ // Try karo sab possible property wale naam
+ updateData.owner = owner;
+ updateData.tax = tax;
+ updateData.property = prop;
+ updateData.property_no = prop;
+ updateData.plot_no = prop;
+
+ // Pehle 3 column se try karo, agar error aaye to sirf owner/tax se
+ let {error} = await supabaseClient.from(currentEdit.table).update({owner: owner, tax: tax, property: prop}).eq('id', currentEdit.id);
+
+ if(error){
+   // Agar property column bhi na ho to property_no try
+   console.log("First try failed:", error.message);
+   let res2 = await supabaseClient.from(currentEdit.table).update({owner: owner, tax: tax, property_no: prop}).eq('id', currentEdit.id);
+   error = res2.error;
+   if(error){
+     // Last try - sirf owner, tax
+     console.log("Second try failed:", error.message);
+     let res3 = await supabaseClient.from(currentEdit.table).update({owner: owner, tax: tax, plot_no: prop}).eq('id', currentEdit.id);
+     error = res3.error;
+   }
+ }
+
+ if(error){
+   document.getElementById('status').innerHTML = `<span style="color:red;">❌ ${error.message}</span>`;
+ } else {
+   document.getElementById('status').innerText = "✅ Saved! "+prop;
+   // Popup bhi update karo bina reload ke
+   setTimeout(()=>location.reload(), 700);
+ }
 }
+
 async function deleteFeature(){ if(!currentEdit) return; if(!confirm("Delete?")) return; await supabaseClient.from(currentEdit.table).delete().eq('id',currentEdit.id); location.reload(); }
 function logout(){ localStorage.clear(); location.href="login.html"; }
 loadAll();
