@@ -12,15 +12,15 @@
 <label>Layer</label><input id="e_layer" disabled>
 <label>ID</label><input id="e_id" disabled>
 <label>Name</label><input id="e_name" placeholder="Naam likho">
-<label>Detail (Click pe jo dikhega)</label><textarea id="e_detail" rows="5"></textarea>
+<label>Detail</label><textarea id="e_detail" rows="5"></textarea>
 <button class="save" onclick="saveFeature()">💾 Save Changes</button>
 <button class="del" onclick="deleteFeature()">🗑️ Delete</button>
-<p style="font-size:11px;color:#777;margin-top:15px">Map pe kisi bhi polygon pe click karo, uska data yahan ayega aur aap edit kar sakte ho.</p>
+<p id="status" style="font-size:12px;color:#22c55e"></p>
 <button onclick="logout()" style="background:#444;color:white;margin-top:20px">Logout</button>
 </div>
 <script>
 var supabaseClient = supabase.createClient("https://ibafbtimrequifufbykj.supabase.co","sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP");
-var map = L.map('map').setView([31.9, 73.1], 14);
+var map = L.map('map').setView([31.9, 73.1], 15);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 var allLayers = ["Chak_Jhumbra_Boundery","rode_chak_jhumbra","chak_jhumbra_railway","dhillum_186_rb","bus_stopt_twon","par_darbar_qadria_twon","bograwala186","maninshar_rare","maninshar_park_colony","city_center_chak_jhumbra","jana_abthey"];
 var currentEdit = null;
@@ -32,28 +32,46 @@ async function loadAll(){
    const {data}=await supabaseClient.from(table).select('*');
    if(!data) continue;
    data.forEach(row=>{
-    var geo=row.geom||row.geometry||row.geojson||row.the_geom; if(!geo) return;
+    var geo=row.geom||row.geometry||row.geojson||row.the_geom||row.wkb_geometry; if(!geo) return;
     if(typeof geo==='string') try{geo=JSON.parse(geo);}catch(e){return;}
-    L.geoJSON(geo,{onEachFeature:function(f,l){l.on('click',function(){
-      currentEdit={table:table,id:row.id}; document.getElementById('e_layer').value=table;
-      document.getElementById('e_id').value=row.id; document.getElementById('e_name').value=row.name||row.title||"";
-      document.getElementById('e_detail').value=row.detail||row.description||row.info||"";
-    });}}).addTo(map);
+    // Boundary ko halka karo taake click block na kare
+    var isBoundary = table.includes('Boundery');
+    var style = isBoundary ? {color:'blue', weight:1, fillOpacity:0.05} : {color:'#3388ff', weight:2, fillOpacity:0.3};
+    
+    var layer = L.geoJSON(geo,{
+      style: style,
+      onEachFeature: function(f, l){
+        if(isBoundary) return; // Boundary pe click nahi chahiye
+        l.on('click', function(e){
+          L.DomEvent.stopPropagation(e);
+          currentEdit={table:table,id:row.id};
+          document.getElementById('e_layer').value=table;
+          document.getElementById('e_id').value=row.id;
+          document.getElementById('e_name').value=row.name||row.title||f?.properties?.name||"";
+          document.getElementById('e_detail').value=row.detail||row.description||row.info||f?.properties?.detail||"";
+          document.getElementById('status').innerText="✅ Selected ID "+row.id+" - ab edit karo!";
+          l.setStyle({color:'red', fillOpacity:0.7});
+        });
+      }
+    }).addTo(map);
+    if(!isBoundary) layer.bringToFront();
    });
-  }catch(e){}
+  }catch(e){console.log(e);}
  }
 }
 loadAll();
 async function saveFeature(){
- if(!currentEdit){alert("Pehle map pe click karo!");return;}
+ if(!currentEdit){alert("Pehle map pe kisi chote plot pe click karo!");return;}
  var n=document.getElementById('e_name').value; var d=document.getElementById('e_detail').value;
+ document.getElementById('status').innerText="Saving...";
  const {error}=await supabaseClient.from(currentEdit.table).update({name:n,title:n,detail:d,description:d,info:d}).eq('id',currentEdit.id);
- if(error) alert(error.message); else{ alert("✅ Saved!"); location.reload(); }
+ if(error){ alert(error.message); document.getElementById('status').innerText="❌ "+error.message; }
+ else{ document.getElementById('status').innerText="✅ Saved!"; setTimeout(()=>location.reload(),800); }
 }
 async function deleteFeature(){
- if(!currentEdit) return; if(!confirm("Delete?")) return;
+ if(!currentEdit) return; if(!confirm("Delete ID "+currentEdit.id+" ?")) return;
  const {error}=await supabaseClient.from(currentEdit.table).delete().eq('id',currentEdit.id);
- if(error) alert(error.message); else{ alert("Deleted"); location.reload(); }
+ if(error) alert(error.message); else location.reload();
 }
 function logout(){ localStorage.clear(); window.location.href="login.html"; }
 </script></body></html>
