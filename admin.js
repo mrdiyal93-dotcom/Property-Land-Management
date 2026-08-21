@@ -21,7 +21,11 @@ async function login(){
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
       method: 'POST',
-      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      headers: { 
+        'apikey': SUPABASE_KEY, 
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json' 
+      },
       body: JSON.stringify({ email, password })
     });
     const data = await res.json();
@@ -32,20 +36,4 @@ async function login(){
   } catch(err){
     document.getElementById('msg').innerText = "❌ Error: " + err.message;
   }
-}
-
-async function loadPanel(){
-  var panel = document.getElementById('panel');
-  panel.innerHTML = "<h2>✅ Login Ho Gaya!</h2><p>Neeche gaon select karo:</p>";
-  allLayers.forEach(table => {
-    var btn = document.createElement('button');
-    btn.innerText = table;
-    btn.style = "margin:5px; padding:10px; background:#00c950; color:white; border:none; border-radius:8px; cursor:pointer;";
-    btn.onclick = () => { document.getElementById('dataList').innerText = table + " selected!" };
-    panel.appendChild(btn);
-  });
-  var div = document.createElement('div');
-  div.id = "dataList";
-  div.style = "margin-top:20px; color:white;";
-  panel.appendChild(div);
 }
