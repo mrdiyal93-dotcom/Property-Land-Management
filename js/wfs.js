@@ -11,7 +11,7 @@ var allLayers = [
 async function fetchAll(table){
   let all=[], from=0, batch=1000;
   while(true){
-    let res = await fetch(`${SUPABASE_URL}/${table}?select=*&order=id.asc`,{
+    let res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
       headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`, Range:`${from}-${from+batch-1}` }
     });
     let data = await res.json();
