@@ -1,77 +1,37 @@
 <!DOCTYPE html>
-<html><head><title>Edit Layers</title><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<style>body{margin:0;font-family:Arial;display:flex;height:100vh}#map{flex:1}#sidebar{width:360px;background:#111;color:white;padding:15px;overflow:auto}input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:none}button{padding:11px;width:100%;border:none;border-radius:6px;cursor:pointer;margin-top:8px}.save{background:#3b82f6;color:white}.del{background:#ef4444;color:white}label{font-size:12px;color:#aaa}</style>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<html>
+<head>
+  <title>Edit Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="edit.css">
+</head>
 <body>
-<div id="map"></div>
-<div id="sidebar">
-<h3 style="color:#22c55e">✏️ Edit Panel</h3>
-<p id="userEmail" style="font-size:12px;color:#aaa"></p>
-<label>Layer</label><input id="e_layer" disabled>
-<label>ID</label><input id="e_id" disabled>
-<label>Name</label><input id="e_name" placeholder="Naam likho">
-<label>Detail</label><textarea id="e_detail" rows="5"></textarea>
-<button class="save" onclick="saveFeature()">💾 Save Changes</button>
-<button class="del" onclick="deleteFeature()">🗑️ Delete</button>
-<p id="status" style="font-size:12px;color:#22c55e"></p>
-<button onclick="logout()" style="background:#444;color:white;margin-top:20px">Logout</button>
-</div>
-<script>
-var supabaseClient = supabase.createClient("https://ibafbtimrequifufbykj.supabase.co","sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP");
-var map = L.map('map').setView([31.9, 73.1], 15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-var allLayers = ["Chak_Jhumbra_Boundery","rode_chak_jhumbra","chak_jhumbra_railway","dhillum_186_rb","bus_stopt_twon","par_darbar_qadria_twon","bograwala186","maninshar_rare","maninshar_park_colony","city_center_chak_jhumbra","jana_abthey"];
-var currentEdit = null;
-document.getElementById('userEmail').innerText = localStorage.getItem('client_email')||"";
+  <div id="topSearch">
+    <input id="searchInput" placeholder="Search MPC_414, owner, tax...">
+    <button onclick="doSearch()">🔍 Search</button>
+  </div>
+  <div id="map"></div>
+  <div id="sidebar">
+    <h3><span>✏️ Edit Panel</span><span onclick="clearSelection()" class="closeBtn">✖</span></h3>
+    <p id="userEmail"></p>
+    <label>Layer</label><input id="e_layer" disabled>
+    <label>ID</label><input id="e_id" disabled>
 
-async function loadAll(){
- for(let table of allLayers){
-  try{
-   const {data}=await supabaseClient.from(table).select('*');
-   if(!data) continue;
-   data.forEach(row=>{
-    var geo=row.geom||row.geometry||row.geojson||row.the_geom||row.wkb_geometry; if(!geo) return;
-    if(typeof geo==='string') try{geo=JSON.parse(geo);}catch(e){return;}
-    // Boundary ko halka karo taake click block na kare
-    var isBoundary = table.includes('Boundery');
-    var style = isBoundary ? {color:'blue', weight:1, fillOpacity:0.05} : {color:'#3388ff', weight:2, fillOpacity:0.3};
-    
-    var layer = L.geoJSON(geo,{
-      style: style,
-      onEachFeature: function(f, l){
-        if(isBoundary) return; // Boundary pe click nahi chahiye
-        l.on('click', function(e){
-          L.DomEvent.stopPropagation(e);
-          currentEdit={table:table,id:row.id};
-          document.getElementById('e_layer').value=table;
-          document.getElementById('e_id').value=row.id;
-          document.getElementById('e_name').value=row.name||row.title||f?.properties?.name||"";
-          document.getElementById('e_detail').value=row.detail||row.description||row.info||f?.properties?.detail||"";
-          document.getElementById('status').innerText="✅ Selected ID "+row.id+" - ab edit karo!";
-          l.setStyle({color:'red', fillOpacity:0.7});
-        });
-      }
-    }).addTo(map);
-    if(!isBoundary) layer.bringToFront();
-   });
-  }catch(e){console.log(e);}
- }
-}
-loadAll();
-async function saveFeature(){
- if(!currentEdit){alert("Pehle map pe kisi chote plot pe click karo!");return;}
- var n=document.getElementById('e_name').value; var d=document.getElementById('e_detail').value;
- document.getElementById('status').innerText="Saving...";
- const {error}=await supabaseClient.from(currentEdit.table).update({name:n,title:n,detail:d,description:d,info:d}).eq('id',currentEdit.id);
- if(error){ alert(error.message); document.getElementById('status').innerText="❌ "+error.message; }
- else{ document.getElementById('status').innerText="✅ Saved!"; setTimeout(()=>location.reload(),800); }
-}
-async function deleteFeature(){
- if(!currentEdit) return; if(!confirm("Delete ID "+currentEdit.id+" ?")) return;
- const {error}=await supabaseClient.from(currentEdit.table).delete().eq('id',currentEdit.id);
- if(error) alert(error.message); else location.reload();
-}
-function logout(){ localStorage.clear(); window.location.href="login.html"; }
-</script></body></html>
+    <label>Owner Name</label><input id="e_owner" placeholder="e.g. Ahmed Ali">
+    <label>Tax Status</label><select id="e_tax"><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option><option value="Unknown">Unknown</option></select>
+    <label>Property No</label><input id="e_property" placeholder="e.g. MPC_414">
+    <label>Name / Title</label><input id="e_name" placeholder="Naam likho">
+    <label>Detail</label><textarea id="e_detail" rows="3"></textarea>
+
+    <button class="save" onclick="saveFeature()">💾 Save Changes</button>
+    <button class="del" onclick="deleteFeature()">🗑️ Delete</button>
+    <button class="clear" onclick="clearSelection()">❌ Clear</button>
+    <p id="status"></p>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="edit.js"></script>
+</body>
+</html>

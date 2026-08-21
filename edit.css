@@ -1,0 +1,15 @@
+body{margin:0;font-family:Arial;overflow:hidden}
+#map{height:100vh;width:100vw}
+#topSearch{position:absolute;top:15px;left:50%;transform:translateX(-50%);z-index:1000;background:white;padding:8px 12px;border-radius:30px;display:flex;box-shadow:0 4px 15px rgba(0,0,0,0.3);width:400px}
+#topSearch input{flex:1;border:none;outline:none;padding:8px;font-size:14px}
+#topSearch button{border:none;background:#22c55e;color:white;padding:8px 15px;border-radius:20px;cursor:pointer;margin-left:5px}
+#sidebar{position:absolute;top:80px;right:15px;width:360px;background:#111;color:white;padding:15px;border-radius:12px;z-index:1000;box-shadow:0 5px 25px rgba(0,0,0,0.5);cursor:move;max-height:85vh;overflow:auto}
+#sidebar h3{margin:0 0 10px 0;color:#22c55e;display:flex;justify-content:space-between}
+.closeBtn{cursor:pointer;background:#333;padding:2px 8px;border-radius:10px}
+label{font-size:12px;color:#aaa}
+input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:none;box-sizing:border-box}
+button{padding:11px;width:100%;border:none;border-radius:6px;cursor:pointer;margin-top:8px}
+.save{background:#3b82f6;color:white}.del{background:#ef4444;color:white}.clear{background:#555;color:white}
+.logout{background:#222;color:#aaa;margin-top:10px;font-size:12px}
+#userEmail{font-size:11px;color:#aaa;margin:0}
+#status{font-size:12px;color:#22c55e;margin-top:10px}
