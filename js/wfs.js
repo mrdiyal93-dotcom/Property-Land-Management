@@ -4,7 +4,18 @@ var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP";
 var overlayLayers = {};
 
 var allLayers = [
-  "Chak_Jhumbra_Boundery","city_center_chak_jhumbra","rode_chak_jhumbra","chak_jhumbra_railway","bograwala186","dhillum_186_rb","jana_abthey","bus_stopt_twon","maninshar_park_colony","maninshar_rare","par_darbar_qadria_twon"
+
+"Chak_Jhumbra_Boundery",
+"rode_chak_jhumbra",
+"chak_jhumbra_railway",
+"dhillum_186_rb",
+"bus_stopt_twon",
+"par_darbar_qadria_twon",
+"bograwala186",
+"maninshar_rare",
+"maninshar_park_colony",
+"city_center_chak_jhumbra",
+"jana_abthey"
 ];
 
 // Saara data lane ke liye function - 1000 ki limit khatam
