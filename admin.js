@@ -1,29 +1,21 @@
 var SUPABASE_URL = "https://ibafbtimrequifufbykj.supabase.co"
-var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImliYWZidGltcmVxdWlmdWZieWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMTgzMjIsImV4cCI6MjEwMTY5NDMyMn0.-qcZGZifDZ5A5B5S4XtFfbrIMt_0eW7V2PTx8FS1tGc"
-var allLayers = [
-"Chak_Jhumbra_Boundery","rode_chak_jhumbra","chak_jhumbra_railway","dhillum_186_rb","bus_stopt_twon","par_darbar_qadria_twon","bograwala186","maninshar_rare","maninshar_park_colony","city_center_chak_jhumbra","jana_abthey"
-];
+var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP" // Yahan Reveal karke POORI key lagao
+
+var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var allLayers = ["Chak_Jhumbra_Boundery","rode_chak_jhumbra","chak_jhumbra_railway","dhillum_186_rb","bus_stopt_twon","par_darbar_qadria_twon","bograwala186","maninshar_rare","maninshar_park_colony","city_center_chak_jhumbra","jana_abthey"];
 
 async function login(){
   var email = document.getElementById('email').value;
   var password = document.getElementById('password').value;
-  document.getElementById('msg').innerText = "⌛ Login ho raha hai...";
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: 'POST',
-      headers: { 
-        'apikey': SUPABASE_KEY, 
-        'Authorization': `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json' 
-      },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if(!res.ok) throw new Error(data.error_description || data.msg || "Login failed");
-    document.getElementById('msg').innerText = "✅ Login Success! Permission mil gayi!";
-    document.getElementById('panel').style.display = "block";
+  document.getElementById('msg').innerText = "⌛ Login...";
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    document.getElementById('msg').innerText="✅ Login Success!";
+    document.getElementById('panel').style.display="block";
     loadPanel();
-  } catch(err){
-    document.getElementById('msg').innerText = "❌ Error: " + err.message;
+  }catch(err){
+    document.getElementById('msg').innerText="❌ "+err.message;
   }
 }
