@@ -1,6 +1,6 @@
 var SUPABASE_URL = "https://ibafbtimreqifufbykj.supabase.co"
-var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP"
-var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprwIz8wPz1E8A_VVBqP9BP"
+var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
 
 var allLayers = [
 "Chak_Jhumbra_Boundery",
