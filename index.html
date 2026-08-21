@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Property & Land Parcel Management</title>
+  <meta charset="utf-8"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <!-- Top Header like MSN Weather -->
+  <div class="top-header">
+    <div class="left-title">
+      <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" width="28">
+      <span>Property & Land Parcel Management</span>
+    </div>
+    <div class="center-search">
+      <div class="search-pill">
+        <span class="icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Enter Owner / Village / Property ID...">
+        <button onclick="searchOwner()">Search</button>
+      </div>
+    </div>
+    <div class="right-settings">⚙️</div>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/style.js"></script>
+  <script src="js/popup.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/wfs.js"></script>
+</body>
+</html>
