@@ -1,6 +1,6 @@
 // === FINAL FIX - POPUP + FULL DATA ===
-var SUPABASE_URL = "https://ibafbtimrequifufbykj.supabase.co/rest/v1";
-var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImliYWZidGltcmVxdWlmdWZieWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMTgzMjIsImV4cCI6MjEwMTY5NDMyMn0.-qcZGZifDZ5A5B5S4XtFfbrIMt_0eW7V2PTx8FS1tGc";
+var SUPABASE_URL = "https://ibafbtimrequifufbykj.supabase.co";
+var SUPABASE_KEY = "sb_publishable_Enb1Gaw4kprw1z8wPz1E8A_VVBqP9BP";
 var overlayLayers = {};
 
 var allLayers = [
